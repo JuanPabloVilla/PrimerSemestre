@@ -1,0 +1,857 @@
+CREATE DATABASE IF NOT EXISTS tienda;
+USE tienda;
+
+CREATE TABLE clientes(
+    id_cliente INT NOT NULL AUTO_INCREMENT,
+    nombre VARCHAR(50) DEFAULT NULL,
+    ciudad VARCHAR(50) DEFAULT NULL,
+    PRIMARY KEY(id_cliente)
+);
+
+CREATE TABLE productos(
+    id_producto int not null AUTO_INCREMENT,
+    nombre_producto VARCHAR(100) DEFAULT NULL,
+    precio decimal(10,2) DEFAULT null,
+    PRIMARY KEY(id_producto)
+);
+
+CREATE TABLE ventas(
+    id_venta INT NOT NULL AUTO_INCREMENT,
+    id_cliente INT DEFAULT NULL,
+    id_producto INT DEFAULT NULL,
+    fecha_venta date DEFAULT NULL,
+    cantidad INT DEFAULT NULL,
+    PRIMARY KEY (id_venta),
+    KEY id_cliente (id_cliente),
+    KEY id_producto (id_producto),
+    CONSTRAINT ventas_ibfk_1 FOREIGN KEY (id_cliente) REFERENCES clientes (id_cliente),
+    CONSTRAINT ventas_ibfk_2 FOREIGN KEY (id_producto) REFERENCES productos (id_producto)
+);
+
+
+INSERT INTO clientes (id_cliente,nombre,ciudad) VALUES
+(1,'Carlos Perez','Bogota'),(2,'marta gomez','Medellin'),(3,'luis torres','Cali'),(4,'ana rios','Cartagena'),(5,'pedro diaz','Barranquilla'),(6,'laura fuentes','Bucaramanga'),(7,'sofia morales','Manizales'),(8,'juan herrera','Pereira'),(9,'Camila Ruiz','Neiva'),(10,'Andres Salazar','Cucuta');
+
+INSERT INTO productos (id_producto,nombre_producto,precio) VALUES
+(1,'teclado mecanico',132.00),(2,'Mouse Gamer',60.50),(3,'monitor 24"',242.00),(4,'Auriculares Bluetooth',88.00),(5,'Laptop i5 8GB',715.00),(6,'Webcam HD',49.50),(7,'Silla Ergonomica',198.00),(8,'Router Wifi',99.00),(9,'Disco SSD 1TB',165.00)
+
+INSERT INTO ventas (id_venta, id_cliente,id_producto,fecha_venta_cantidad) VALUES
+(1,1,1,'2024-01-05-',1),
+(2,2,2,'2024-01-10',2),
+(3,3,3,'2024-01-15',1),
+(4,4,4,'2024-01-20',1),
+(5,5,5,'2024-01-25',1),
+(6,6,6,'2024-02-01',2),
+(7,7,7,'2024-02-05',1),
+(8,8,8,'2024-02-10',1),
+(9,9,9,'2024-02-15',1),
+(10,10,7,'2024-02-20',2);
+
+=================================================================
+
+1.Mostrar nombres clientes en mayus (upper)
+
+SELECT upper (nombre) AS nombres_mayuscula 
+FROM clientes;
+
+=================================================================
+
+2. mostrar nombres clientes en minus (lower)
+
+SELECT LOWER(nombre) AS nombres_minuscula
+FROM clientes;
+
+=================================================================
+
+3.Filtrar nombres por letra
+
+SELECT nombre
+FROM clientes
+WHERE nombre LIKE 'C%';
+
+ #Si tiene al principio la letra c
+
+=================================================================
+
+SELECT nombre_producto
+FROM productos
+WHERE nombre_producto LIKE '%Gamer%';
+
+#Si alguna posee la palabra (o letra)
+
+=================================================================
+
+SELECT nombre
+FROM clientes
+WHERE nombre LIKE '%z';
+
+#si termina por z
+
+=================================================================
+
+SELECT nombres, length(nombre) AS longitud FROM clientes
+
+#se organiza por longitud
+
+=================================================================
+
+SELECT nombre_producto 
+FROM productos 
+WHERE LENGTH (nombre_producto) >10;
+
+#Para mostrar objetos de mas de la X letras
+
+=================================================================
+
+#mostrar primeros 5 caracteres del nombre de cada producto
+
+SELECT nombre_producto, LEFT(nombre_producto,5) AS inicio FROM productos;
+
+=================================================================
+
+#mostrar ultimos 4 caracters 
+
+SELECT nombre, RIGHT(nombre,4) AS final FROM clientes;
+
+=================================================================
+
+#mostrar nombres de clientes reemplazando espacio por guiones
+
+SELECT REPLACE(nombre,' ','-')AS nombre_modificado FROM clientes;
+
+=================================================================
+
+#Mostrar nombres de productos sin la palabra HD
+
+SELECT REPLACE(nombre_producto,'HD',' ') AS producto FROM productos;
+
+=================================================================
+
+#mostrar los nombres de clientes que contienen la letra "a"
+
+SELECT nombre
+FROM clientes
+WHERE nombre LIKE '%a%';
+
+=================================================================
+
+#Mostrar productos que comienzas con letra m
+
+SELECT nombre_producto
+FROM productos
+WHERE nombre_producto LIKE 'm%';
+
+=================================================================
+
+#contar total de clientes registrados
+    
+SELECT COUNT(*) AS total_clientes
+FROM clientes;
+
+=================================================================
+
+#contar el total de productos
+
+SELECT COUNT(*) AS total_productos
+FROM productos;
+
+=================================================================
+
+#sumar la cantidad total de productos vendidos
+
+SELECT SUM(cantidad) AS total_vendidos
+FROM ventas;
+
+=================================================================
+
+#obtener el precio promedio de los productos
+
+SELECT AVG(precio) AS precio_promedio FROM productos;
+
+=================================================================
+
+#obtener el producto con el precio mas alto
+
+SELECT MAX(precio) as precio_maximo
+FROM productos;
+
+=================================================================
+
+#producto precio mas bajo
+
+SELECT MIN(precio) AS menor_precio
+FROM productos;
+
+=================================================================
+
+#cantidad maxima vendida en una sola venta
+
+SELECT MAX(cantidad) AS maximo_vendido
+FROM ventas;
+
+=================================================================
+
+#calcular la cantidad minima vendida en una venta
+
+SELECT MIN(cantidad) as mini_vendido
+FROM ventas;
+
+=================================================================
+
+#promedio de productos vendidos por ventas
+SELECT avg(cantidad) as proemdio_venta
+FROM ventas;
+
+=================================================================
+
+#contar cuantos clientes son de Medellin
+
+SELECT COUNT(*) AS clientes_medellin
+FROM clientes
+WHERE ciudad = 'Medellin'
+
+=================================================================
+
+#sumar cantidad vendida en mes enero
+
+SELECT SUM(cantidad) AS total_enero
+FROM ventas
+WHERE month(fecha_venta) = 1;
+
+=================================================================
+
+#contar cuantas ventas tiene cantidad mayor a 1
+
+SELECT COUNT(*) as ventas_mayores
+FROM ventas
+WHERE cantidad >1;
+
+=================================================================
+
+#obtener promedio de precio de productos mayores a 100
+
+SELECT AVG(precio) as promedio_alto
+FROM productos
+WHERE precio >100;
+
+=================================================================
+
+#precio maximo de productos menores a 200
+
+SELECT MAX(precio) as max_menos_200
+FROM productos
+WHERE precio < 200;
+
+=================================================================
+
+#sumar cantidad vendida por el cliente con id 1
+
+SELECT SUM(cantidad) as total_cliente_1
+FROM ventas
+WHERE id_cliente=1;
+
+=================================================================
+
+#contar cuantos productos tienen precio menor a 100
+
+SELECT COUNT(*) as productos_baratos
+FROM productos
+WHERE precio < 100;
+
+=================================================================
+
+#obtener el promedio de cantidad vendida en febrero
+
+select AVG(cantidad) as promedio_febrero
+FROM ventas
+WHERE month(fecha_venta) = 2;
+
+=================================================================
+
+#obtener suma total de venta donde la cantidad sea 1 
+
+SELECT SUM(cantidad) as total_unidades
+FROM ventas
+WHERE cantidad = 1;
+
+=================================================================
+
+#contar cuantas ventas se realizaron en 2024
+
+select COUNT(*) as ventas_totales
+FROM ventas;
+
+=================================================================
+
+#mostrar precio productos redondeado a num entero (de 60.50 a 60)
+
+SELECT nombre_producto, round(precio) AS precio_redondeado
+FROM productos;
+
+=================================================================
+
+#MOSTRAR PRECIO PRODUCTOS REDONDEADO A UN SOLO DECIMAL (60.50 a 60.5)
+
+SELECT nombre_producto, round(precio,1) as precio_redondeado
+FROM productos;
+
+=================================================================
+
+#Mostrar precio productos mostrando redondeo hacia arriba (de 60.50 pasaria a 61)
+
+SELECT nombre_producto, CEIL(precio) AS precio_superior
+FROM productos
+
+=================================================================
+
+#Mostrar el precio de los productos usar redondeo hacia abajo (60.50 a 60)
+
+SELECT nombre_producto, floor(precio) as precio_inferior
+FROM productos;
+
+=================================================================
+
+#Calcular el valor total a cada venta (precio * cantidad)
+
+SELECT id_venta, (cantidad*100) as total_aproximado
+FROM ventas;
+
+=================================================================
+
+#mostrar valor absoluto de la diferencia entre cantidad y 2 (cantidad-2)
+
+SELECT id_venta, ABS(cantidad - 2) AS diferencia
+FROM ventas;
+
+=================================================================
+
+#obtener el residuo de dividir la cantidad entre 2
+
+SELECT id_venta, MOD(cantidad,2) AS residuo
+FROM ventas;
+
+=================================================================
+
+#mostrar solo las ventas donde la cantidad es par
+
+SELECT *
+FROM ventas
+WHERE MOD(cantidad,2) = 0;
+
+=================================================================
+
+#incrementar el precio de los productos en un 10%
+
+SELECT nombre_producto, precio*1.10 AS nuevo_precio
+FROM productos;
+
+=================================================================
+
+#aplicar descuento del 15% al producto
+
+SELECT nombre_producto, precio*0.85 as precio_descuento
+FROM productos;
+
+=================================================================
+
+#elevar el precio al cubo
+
+SELECT nombre_producto, power(precio,3) as precio_cubo
+FROM productos;
+
+=================================================================
+
+#raiz cuadrada precio productos
+
+SELECT nombre_producto, sqrt(precio) as razi_precio
+FROM productos;
+
+=================================================================
+
+#mostrar el año de cada venta
+
+SELECT id_venta, year(fecha_venta) as anio
+FROM ventas;
+
+=================================================================
+
+#mostrar mes cada venta
+
+SELECT id_venta, month(fecha_venta) as anio
+FROM ventas;
+
+=================================================================
+
+#mostrar dia de cada venta
+
+SELECT id_venta, day(fecha_venta) as anio
+FROM ventas;
+
+=================================================================
+
+#mostrar ventas realizadas en cierto mes
+
+SELECT *
+FROM ventas
+WHERE month(fecha_venta) = 1;
+
+=================================================================
+
+#CALCULAR cauntos dias han pasado desde cada venta hasta hoy
+
+SELECT id_venta, DATEDIFF(curdate(),fecha_venta) AS dias_transcurridos
+from ventas;
+
+=================================================================
+
+#calcular cuantos dias faltaban desde la venta hasta una fecha fija (1/3/2024)
+
+SELECT id_venta, datediff('2024-03-01', fecha_venta) as dias_diferencia 
+FROM ventas;
+
+=================================================================
+
+#mostrar fecha y hora actual del sistema
+
+SELECT now() as fecha_hora_actual;
+
+=================================================================
+
+#contar ventas realizadas antes del 1 de febrero del 2024
+
+SELECT *
+FROM ventas
+WHERE fecha_venta < '2024-02-01';
+
+=================================================================
+
+#mostrar las ventas realizadas entre el 10 y el 25 de enero 
+
+SELECT *
+FROM ventas
+WHERE fecha_venta BETWEEN '2024-01-10' AND '2024-01-25';
+
+=================================================================
+
+#Añadir columna a una tabla
+
+ALTER TABLE clientes ADD email VARCHAR(100);
+
+=================================================================
+
+#eliminar columna de una tabla
+
+ALTER TABLE clientes
+DROP COLUMN email;
+
+=================================================================
+
+#mostrar nombre cliente y fecha compra
+
+SELECT c.nombre, v.fecha_venta
+FROM ventas v
+INNER JOIN clientes c ON v.id_clientes = c.id_clientes;
+
+=================================================================
+
+#mostrar nombre producto y cantidad
+
+SELECT p.nombre_producto, v.cantidad
+FROM ventas v
+INNER JOIN productos p on v.id_producto = p.id_producto;
+
+=================================================================
+
+#mostrar cliente producto y fecha de venta
+
+SELECT c.nombre, p.nombre_producto, v.fecha_venta 
+FROM ventas v
+INNER JOIN clientes c on v.id_clientes=c.id_clientes
+INNER JOIN productos p ON v.id_producto=p.id_producto;  
+
+=================================================================
+
+#mostrar cliente producto y cantidad comprada   
+
+SELECT c.nombre, p.nombre_producto, v.cantidad
+FROM ventas v
+INNER JOIN clientes c ON v.id_clientes=c.id_clientes
+INNER JOIN productos p ON v.id_producto=p.id_producto
+
+=================================================================
+
+#total por ventas
+
+SELECT v.id_venta, (p.precio*v.cantidad) AS total
+FROM ventas v
+INNER JOIN productos p on v.id_producto=p.id_producto;
+
+=================================================================
+
+#mostrar nombre cliente y la ciudad junto con el producto comprado
+
+SELECT c.nombre, c.ciudad, p.nombre_producto
+FROM ventas v
+INNER JOIN clientes c ON v.id_clientes=c.id_clientes
+INNER JOIN productos p ON v.id_producto=p.id_producto;
+
+=================================================================
+
+#mostrar ventas realizadas solo en enero con el nombre del cliente
+
+SELECT c.nombre, v.fecha_venta
+FROM ventas v
+INNER JOIN clientes c on v.id_clientes=c.id_clientes
+WHERE month(v.fecha_venta) =1;
+
+=================================================================
+
+#productos con precio mayor a 100 vendidos
+
+SELECT p.nombre_producto, p.precio
+FROM ventas v
+INNER join productos p on v.id_producto=p.id_producto
+WHERE p.precio > 100;
+
+=================================================================
+
+#mostrar clientes que compraron mas de una unidad
+
+SELECT c.nombre, v.cantidad
+FROM ventas v
+INNER JOIN clientes c ON v.id_clientes=c.id_clientes
+WHERE v.cantidad > 1;
+
+=================================================================
+
+#mostrar total de cada venta con cliente y producto
+
+SELECT c.nombre, p.nombre_producto, (p.precio*v.cantidad) as total
+FROM ventas v
+INNER JOIN clientes c on v.id_clientes=c.id_clientes
+INNER JOIN productos p on v.id_producto=p.id_producto;
+
+
+=================================================================
+
+#MOSTRAR ventas realizadas en febrero con producto
+
+SELECT p.nombre_producto, v.fecha_venta
+FROM ventas v
+INNER JOIN productos p on v.id_producto=p.id_producto
+WHERE month(v.fecha_venta) = 2;
+
+=================================================================
+
+#mostrar clientes y productos donde la cantidad sea igual a 1
+
+SELECT c.nombre, p.nombre_producto
+FROM ventas v
+INNER join productos p on v.id_producto=p.id_producto
+INNER JOIN clientes c on v.id_clientes=c.id_clientes
+WHERE v.cantidad=1;
+
+=================================================================
+
+#mostrar productos vendidos junto con su precio redondeado
+
+SELECT p.nombre_producto, round(p.precio) as precio
+FROM ventas v
+INNER JOIN productos p on v.id_producto=p.id_producto;
+
+=================================================================
+
+#mostrar clientes y productos ordenados por precio descendentes
+
+SELECT c.nombre, p.nombre_producto, p.precio
+FROM ventas v
+INNER JOIN clientes c on v.id_clientes = c.id_clientes
+INNER JOIN productos p on v.id_producto = p.id_producto
+ORDER by p.precio DESC;
+
+=================================================================
+
+#mostrar ventas con total mayor a 100
+
+SELECT v.id_venta, (p.precio*v.cantidad) as total
+FROM ventas v
+INNER JOIN productos p on v.id_producto=p.id_producto
+WHERE (p.precio*v.cantidad) > 100
+
+=================================================================
+
+#mostrar clientes de medellin con sus combras
+
+SELECT c.nombre, p.nombre_producto
+FROM ventas v
+INNER join clientes c on v.id_clientes=c.id_clientes
+INNER join productos p on v.id_producto=p.id_producto
+WHERE c.ciudad = 'Medellin';
+
+=================================================================
+
+#mostrar el total de ventas por cada registro 
+
+SELECT v.id_venta, p.precio*v.cantidad total 
+FROM ventas v
+INNER JOIN productos p on v.id_producto=p.id_producto;
+
+=================================================================
+
+#mostrar clientes que comrparon productos con precio menor a 100
+
+SELECT c.nombre, p.precio
+FROM ventas v
+INNER join productos p on v.id_producto=p.id_producto
+INNER join clientes c on v.id_clientes=c.id_clientes
+WHERE p.precio < 100;
+
+=================================================================
+
+#mostrar ventas con nombre del cliente en mayusculas
+
+SELECT UPPER(c.nombre) as cliente, v.fecha_venta
+FROM ventas v
+INNER JOIN clientes c on v.id_clientes=c.id_clientes;
+
+=================================================================
+
+#mostrar producto, cantidad y total con un aumento del 10%
+
+SELECT p.nombre_producto, v.cantidad, (p.precio*v.cantidad*1.10) as total_incrementado
+FROM ventas v
+INNER JOIN productos p on v.id_producto=p.id_producto
+
+=================================================================
+
+#mostrar todos los clientes y sus ventas aunque no tenga
+
+SELECT c.nombre, v.fecha_venta
+FROM clientes c
+LEFT JOIN ventas v on c.id_clientes=v.id_clientes;
+
+=================================================================
+
+#mostrar todos los productos y las ventas asociadas
+
+SELECT p.nombre_producto, v.cantidad
+FROM productos p
+LEFT join ventas v on p.id_producto=v.id_producto
+
+=================================================================
+
+#mostrar todos los clientes con productos mostrados
+
+SELECT c.nombre,p.nombre_producto
+FROM clientes c
+LEFT JOIN ventas v on c.id_clientes=v.id_clientes
+LEFT JOIN productos p on v.id_producto=p.id_producto;
+
+=================================================================
+
+#mostrar todos los productos aunque no se hayan vendido
+
+SELECT p.nombre_producto, v.id_venta
+FROM productos p
+LEFT join ventas v on p.id_producto=v.id_producto;
+
+=================================================================
+
+#mostrar todas las ventas con el nombre del cliente
+
+SELECT c.nombre, v.id_venta
+FROM clientes c
+RIGHT JOIN ventas v on c.id_clientes=v.id_clientes
+
+=================================================================
+
+#mostrar ventas con productos asociados
+
+SELECT p.nombre_producto, v.id_venta
+FROM productos p
+RIGHT JOIN ventas v on p.id_producto=v.id_producto;
+
+=================================================================
+
+#mostrar clientes sin compras
+
+SELECT c.nombre
+FROM clientes c
+LEFT JOIN ventas v on c.id_clientes=v.id_clientes
+WHERE v.id_venta IS null;
+
+=================================================================
+
+#mostrar productos no vendidos
+
+SELECT p.nombre_producto
+FROM productos p
+LEFT JOIN ventas v on p.id_producto=v.id_producto
+WHERE v.id_producto is null
+
+=================================================================
+
+#mostrar ventas con clientes y productos
+
+SELECT c.nombre,p.nombre_producto,v.id_venta
+FROM ventas v
+left join clientes c on v.id_clientes=c.id_clientes
+LEFT join productos p on v.id_producto=p.id_producto;
+
+=================================================================
+
+#MOSTRAR todos los clientes con cantidad comprada
+
+SELECT c.nombre, v.cantidad
+FROM clientes c 
+LEFT JOIN ventas v on c.id_clientes=v.id_clientes;
+
+=================================================================
+
+#mostrar todas las ventas con el precio del producto
+
+SELECT v.id_venta, p.precio
+FROM productos p
+RIGHT join ventas v on p.id_producto=v.id_producto;
+
+=================================================================
+
+#mostrar todos los producots con su total vendida
+
+SELECT p.nombre_producto, v.cantidad
+FROM productos p
+LEFT JOIN ventas v on p.id_producto=v.id_producto;
+
+=================================================================
+
+#mostrar ventas enero 
+
+SELECT c.nombre, v.fecha_venta
+FROM clientes c
+LEFT join ventas v on c.id_clientes=v.id_clientes
+and month(v.fecha_venta)=1;
+
+=================================================================
+
+#mostrar productos con ventas mayores a uno 
+
+SELECT p.nombre_producto, v.cantidad
+FROM productos p
+left join ventas v on p.id_producto=v.id_producto
+AND v.cantidad >1;
+
+=================================================================
+
+#mostrar ventas con clientes en mayuscula
+
+SELECT upper(c.nombre), v.id_venta
+FROM clientes c
+RIGHT JOIN ventas v on c.id_clientes=v.id_clientes;
+
+=================================================================
+
+#mostrar clientes y productos aunque no haya relacion 
+s
+SELECT c.nombre, p.nombre_producto
+FROM clientes c
+LEFT JOIN ventas v on c.id_clientes=v.id_clientes
+LEFT join productos p on v.id_producto=p.id_producto;
+
+=================================================================
+
+#
+
+
+
+=================================================================
+
+#
+
+
+
+=================================================================
+
+#
+
+
+
+=================================================================
+
+#
+
+
+
+=================================================================
+
+#
+
+
+
+=================================================================
+
+#
+
+
+
+=================================================================
+
+#
+
+
+
+=================================================================
+
+#
+
+
+
+=================================================================
+
+#
+
+
+
+=================================================================
+
+#
+
+
+
+=================================================================
+
+#
+
+
+
+=================================================================
+
+#
+
+
+
+=================================================================
+
+#
+
+
+
+=================================================================
+
+#
+
+
+
+=================================================================
+
+#
+
+
+
+=================================================================
+
+#
+
+
+
+=================================================================
+
